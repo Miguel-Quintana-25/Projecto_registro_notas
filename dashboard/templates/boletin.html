@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Boletín Digital{% endblock %}
+
+{% block content %}
+  <header class="topbar">
+    <div>
+      <h1>Boletín Digital del Estudiante</h1>
+      <p class="subtitle">Consulta por periodo y descarga en formato PDF.</p>
+    </div>
+    <div class="topbar-actions">
+      <a href="#descargar-pdf" class="btn btn-primary">Descargar PDF</a>
+    </div>
+  </header>
+
+  <section class="card">
+    <form method="get" class="grid-filters" style="grid-template-columns: repeat(3, minmax(0, 1fr));">
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="bol_estudiante">Estudiante</label>
+        <select id="bol_estudiante" name="estudiante" class="form-control">
+          <option value="1">Sofía Herrera Gómez</option>
+          <option value="2">Mateo Castro Díaz</option>
+        </select>
+      </div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="bol_periodo">Periodo académico</label>
+        <select id="bol_periodo" name="periodo" class="form-control">
+          <option value="1">Periodo 1</option>
+          <option value="2">Periodo 2</option>
+        </select>
+      </div>
+      <div>
+        <button type="submit" class="btn btn-secondary w-full">Consultar boletín</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="bulletin-sheet">
+    <div class="bulletin-header">
+      <div>
+        <h2>Boletín de Calificaciones</h2>
+        <p class="subtitle">Periodo Académico 1 · Año lectivo vigente</p>
+      </div>
+      <div>
+        <span class="badge badge-success">Promedio General: 4.35</span>
+      </div>
+    </div>
+
+    <div class="student-meta">
+      <div><strong>Estudiante:</strong> Sofía Herrera Gómez</div>
+      <div><strong>Identificación:</strong> 100123456</div>
+      <div><strong>Grado y Grupo:</strong> Grado 1 - Grupo A</div>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Materia</th>
+            <th>Notas del periodo</th>
+            <th>Promedio</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Matemáticas</td>
+            <td>4.5 · 4.2 · 4.6</td>
+            <td><strong>4.43</strong></td>
+            <td><span class="badge badge-success">Aprobado</span></td>
+          </tr>
+          <tr>
+            <td>Lenguaje</td>
+            <td>4.1 · 4.4</td>
+            <td><strong>4.25</strong></td>
+            <td><span class="badge badge-success">Aprobado</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="obs-box">
+      <strong>Observaciones académicas:</strong> Buen desempeño general, participación constante y cumplimiento en las actividades asignadas.
+    </div>
+  </section>
+{% endblock %}
