@@ -3,95 +3,183 @@
 {% block title %}Registro de Calificaciones{% endblock %}
 
 {% block content %}
-  <header class="topbar">
+
+<header class="topbar">
     <div>
-      <h1>Registro de Calificaciones</h1>
-      <p class="subtitle">Selecciona grado, grupo, materia y periodo para ingresar o editar notas.</p>
+        <h1>Registro de Calificaciones</h1>
+        <p class="subtitle">Selecciona grado, grupo, materia y periodo para ingresar o editar notas.</p>
     </div>
-  </header>
+</header>
 
-  <section class="card">
+{% if mensaje %}
+<section class="card">
+    <p class="badge badge-success">{{ mensaje }}</p>
+</section>
+{% endif %}
+
+{% if error %}
+<section class="card">
+    <p class="badge badge-danger">{{ error }}</p>
+</section>
+{% endif %}
+
+<section class="card">
     <form method="get" class="grid-filters">
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="sel_grado">Grado</label>
-        <select id="sel_grado" name="grado" class="form-control">
-          <option value="1">Grado 1</option>
-          <option value="2">Grado 2</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="sel_grupo">Grupo</label>
-        <select id="sel_grupo" name="grupo" class="form-control">
-          <option value="A">Grupo A</option>
-          <option value="B">Grupo B</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="sel_materia">Materia</label>
-        <select id="sel_materia" name="materia" class="form-control">
-          <option value="1">Matemáticas</option>
-          <option value="2">Lenguaje</option>
-        </select>
-      </div>
-      <div class="form-group" style="margin-bottom: 0;">
-        <label for="sel_periodo">Periodo académico</label>
-        <select id="sel_periodo" name="periodo" class="form-control">
-          <option value="1">Periodo 1</option>
-          <option value="2">Periodo 2</option>
-        </select>
-      </div>
-    </form>
-  </section>
 
-  <section class="card">
+        <div class="form-group">
+            <label>Grado</label>
+            <select name="grado" class="form-control">
+                {% for valor, nombre in grados %}
+                <option value="{{ valor }}" {% if grado_seleccionado == valor %}selected{% endif %}>
+                    {{ nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Grupo</label>
+            <select name="grupo" class="form-control">
+                {% for grupo in grupos %}
+                <option value="{{ grupo }}" {% if grupo_seleccionado == grupo %}selected{% endif %}>
+                    Grupo {{ grupo }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Materia</label>
+            <select name="materia" class="form-control">
+                {% for materia in materias %}
+                <option value="{{ materia.id }}"
+                    {% if materia.id|stringformat:"s" == materia_seleccionada %}selected{% endif %}>
+                    {{ materia.nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Periodo académico</label>
+            <select name="periodo" class="form-control">
+                {% for valor, nombre in periodos %}
+                <option value="{{ valor }}" {% if periodo_seleccionado == valor %}selected{% endif %}>
+                    {{ nombre }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Consultar</button>
+
+    </form>
+</section>
+
+<section class="card">
+
     <div class="card-header">
-      <h2 class="card-title">Planilla de calificaciones</h2>
-      <span class="badge badge-success">Promedio automático activo</span>
+        <h2 class="card-title">Planilla de calificaciones</h2>
+        <span class="badge badge-success">Promedio automático</span>
     </div>
 
-    <form method="post" action="#">
-      {% csrf_token %}
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Estudiante</th>
-              <th>Concepto / Descripción</th>
-              <th>Nota</th>
-              <th>Promedio materia</th>
-              <th>Estado</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>Sofía Herrera Gómez</td>
-              <td>
-                <input type="text" name="concepto_1" class="form-control" placeholder="Ej. Taller 1" value="Evaluación inicial">
-              </td>
-              <td>
-                <input type="number" step="0.1" name="nota_1" class="form-control" value="4.5" style="max-width: 100px;">
-              </td>
-              <td><strong>4.50</strong></td>
-              <td><span class="badge badge-success">Aprobado</span></td>
-            </tr>
-            <tr>
-              <td>Carlos Andrés Mejía</td>
-              <td>
-                <input type="text" name="concepto_2" class="form-control" placeholder="Ej. Taller 1" value="Quiz 1">
-              </td>
-              <td>
-                <input type="number" step="0.1" name="nota_2" class="form-control" value="2.7" style="max-width: 100px;">
-              </td>
-              <td><strong>2.70</strong></td>
-              <td><span class="badge badge-danger">Reprobado</span></td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
+    <form method="post">
+        {% csrf_token %}
 
-      <div style="margin-top: 16px; display: flex; justify-content: flex-end; gap: 10px;">
-        <button type="submit" class="btn btn-primary">Guardar calificaciones</button>
-      </div>
+        <input type="hidden" name="grado" value="{{ grado_seleccionado }}">
+        <input type="hidden" name="grupo" value="{{ grupo_seleccionado }}">
+        <input type="hidden" name="materia" value="{{ materia_seleccionada }}">
+        <input type="hidden" name="periodo" value="{{ periodo_seleccionado }}">
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Estudiante</th>
+                        <th>Concepto / Descripción</th>
+                        <th>Nota</th>
+                        <th>Promedio</th>
+                        <th>Estado</th>
+                        <th>Historial</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for estudiante in estudiantes %}
+                    <tr>
+                        <td>{{ estudiante.nombres }} {{ estudiante.apellidos }}</td>
+
+                        <td>
+                            <input
+                                type="text"
+                                name="concepto_{{ estudiante.id }}"
+                                class="form-control"
+                                placeholder="Ej. Taller 1"
+                            >
+                        </td>
+
+                        <td>
+                            <input
+                                type="number"
+                                name="nota_{{ estudiante.id }}"
+                                class="form-control"
+                                min="0"
+                                max="5"
+                                step="0.01"
+                                placeholder="0.0"
+                                style="max-width: 100px;"
+                            >
+                        </td>
+
+                        <td>
+                            {% if estudiante.promedio is not None %}
+                                <strong>{{ estudiante.promedio|floatformat:2 }}</strong>
+                            {% else %}
+                                --
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if estudiante.estado == "Aprobado" %}
+                                <span class="badge badge-success">Aprobado</span>
+                            {% elif estudiante.estado == "Reprobado" %}
+                                <span class="badge badge-danger">Reprobado</span>
+                            {% else %}
+                                <span class="badge">Sin notas</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% for calificacion in estudiante.historial %}
+                                <div>
+                                    {{ calificacion.concepto }}:
+                                    {{ calificacion.nota }}
+                                </div>
+                            {% empty %}
+                                Sin registros
+                            {% endfor %}
+                        </td>
+                    </tr>
+
+                    {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            No hay estudiantes registrados para esta selección.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <div style="margin-top: 16px; display: flex; justify-content: flex-end;">
+            <button type="submit" class="btn btn-primary">
+                Guardar calificaciones
+            </button>
+        </div>
+
     </form>
-  </section>
+
+</section>
+
 {% endblock %}
